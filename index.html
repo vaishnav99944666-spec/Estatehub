@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateHub | Indian Real Estate Listing & Management System</title>
+  <meta name="description" content="Discover India's finest properties, modern independent houses, luxury villas, and apartments with EstateHub. Find Your Place. Manage Your Space.">
+  
+  <!-- Google Fonts: Playfair Display for Luxury Headings & Plus Jakarta Sans for Body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==================== HEADER & NAVIGATION ==================== -->
+  <header class="header" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="logo">
+        <span class="logo-symbol">⬡</span>
+        <div class="logo-text">
+          <span class="brand-name">Estate<span class="gold-text">Hub</span></span>
+          <span class="brand-tagline">Find Your Place. Manage Your Space.</span>
+        </div>
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+
+      <!-- Navigation Links -->
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#properties" class="nav-link">Properties</a></li>
+          <li><a href="#about" class="nav-link">About Us</a></li>
+          <li><a href="#stats" class="nav-link">Statistics</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+
+        <!-- Navigation Action Buttons (Dynamic based on login status) -->
+        <div class="nav-actions" id="nav-actions">
+          <button class="btn btn-outline" id="login-nav-btn" onclick="openAuthModal('login')">Login</button>
+          <button class="btn btn-gold" id="register-nav-btn" onclick="openAuthModal('register')">Register</button>
+          
+          <!-- When user is logged in, these elements are displayed by JavaScript -->
+          <div class="user-dropdown-container" id="user-menu-container" style="display: none;">
+            <button class="btn btn-user" id="user-profile-btn" onclick="toggleUserDropdown()">
+              <span class="user-avatar" id="nav-user-avatar">U</span>
+              <span class="user-name-label" id="nav-user-name">User</span>
+              <span class="dropdown-arrow">▾</span>
+            </button>
+            <div class="dropdown-menu" id="user-dropdown-menu">
+              <div class="dropdown-header">
+                <span class="dropdown-role-badge" id="dropdown-role-badge">Buyer</span>
+                <p id="dropdown-user-email">user@estatehub.com</p>
+              </div>
+              <a href="javascript:void(0)" class="dropdown-item" onclick="openProfileModal()">My Profile</a>
+              <a href="javascript:void(0)" class="dropdown-item" id="admin-dashboard-link" onclick="openAdminDashboard()" style="display: none;">Admin Dashboard</a>
+              <a href="javascript:void(0)" class="dropdown-item" onclick="openAddPropertyModal()">+ List Property</a>
+              <div class="dropdown-divider"></div>
+              <a href="javascript:void(0)" class="dropdown-item logout-link" onclick="logoutUser()">Log Out</a>
+            </div>
+          </div>
+
+          <button class="btn btn-gold-sm" id="nav-list-btn" onclick="handleListPropertyClick()">+ List Property</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="hero-section" id="home">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-subbadge">✦ INDIA'S PREMIER REAL ESTATE PLATFORM</span>
+      <h1 class="hero-title">Discover a Place You'll Love to Call Home.</h1>
+      <p class="hero-subtitle">
+        Explore India's finest properties, discover your dream home and manage your real estate journey with EstateHub.
+      </p>
+      <div class="hero-cta-group">
+        <a href="#properties" class="btn btn-gold btn-lg">Explore Properties</a>
+        <button class="btn btn-outline-light btn-lg" onclick="handleListPropertyClick()">List Your Property</button>
+      </div>
+
+      <!-- Quick Trust Indicators -->
+      <div class="hero-highlights">
+        <div class="highlight-item">
+          <span class="highlight-value">100%</span>
+          <span class="highlight-text">Verified Indian Properties</span>
+        </div>
+        <div class="highlight-divider"></div>
+        <div class="highlight-item">
+          <span class="highlight-value">₹ INR</span>
+          <span class="highlight-text">Transparent Lakhs & Crores</span>
+        </div>
+        <div class="highlight-divider"></div>
+        <div class="highlight-item">
+          <span class="highlight-value">Direct</span>
+          <span class="highlight-text">Owner & Buyer Connect</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SEARCH & FILTER SECTION ==================== -->
+  <section class="search-section" id="search-section">
+    <div class="container">
+      <div class="search-box-card">
+        <div class="search-box-header">
+          <h2 class="search-box-title">Find Properties Across India</h2>
+          <p class="search-box-desc">Search by Indian city, property style, status, or budget range</p>
+        </div>
+
+        <form id="search-filter-form" onsubmit="handleSearchSubmit(event)">
+          <div class="search-grid">
+            <!-- Keyword / Name -->
+            <div class="form-group">
+              <label for="search-keyword">Keyword</label>
+              <input type="text" id="search-keyword" placeholder="e.g. Luxury Villa, Independent..." class="form-control">
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+              <label for="filter-location">Location (City)</label>
+              <select id="filter-location" class="form-control">
+                <option value="all">All Locations</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Coimbatore">Coimbatore</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Erode">Erode</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Gurgaon">Gurgaon (Delhi NCR)</option>
+                <option value="Madurai">Madurai</option>
+                <option value="Coonoor">Coonoor (Nilgiris)</option>
+              </select>
+            </div>
+
+            <!-- Property Type -->
+            <div class="form-group">
+              <label for="filter-type">Property Type</label>
+              <select id="filter-type" class="form-control">
+                <option value="all">All Categories</option>
+                <option value="Independent House">Independent House</option>
+                <option value="Villa">Luxury Villa</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Duplex">Modern Duplex</option>
+                <option value="Traditional House">Traditional House</option>
+                <option value="Commercial Property">Commercial Property</option>
+                <option value="Residential Plot">Residential Plot</option>
+              </select>
+            </div>
+
+            <!-- Min Price -->
+            <div class="form-group">
+              <label for="filter-min-price">Min Price (₹)</label>
+              <select id="filter-min-price" class="form-control">
+                <option value="0">No Minimum</option>
+                <option value="2500000">₹25 Lakhs</option>
+                <option value="5000000">₹50 Lakhs</option>
+                <option value="7500000">₹75 Lakhs</option>
+                <option value="10000000">₹1 Crore</option>
+                <option value="20000000">₹2 Crores</option>
+              </select>
+            </div>
+
+            <!-- Max Price -->
+            <div class="form-group">
+              <label for="filter-max-price">Max Price (₹)</label>
+              <select id="filter-max-price" class="form-control">
+                <option value="999999999">No Maximum</option>
+                <option value="5000000">₹50 Lakhs</option>
+                <option value="8000000">₹80 Lakhs</option>
+                <option value="12000000">₹1.2 Crores</option>
+                <option value="20000000">₹2 Crores</option>
+                <option value="50000000">₹5 Crores</option>
+              </select>
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+              <label for="filter-status">Status</label>
+              <select id="filter-status" class="form-control">
+                <option value="all">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Sold">Sold</option>
+                <option value="Rented">Rented</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Filter Action Buttons -->
+          <div class="search-action-row">
+            <button type="submit" class="btn btn-gold">
+              <span>🔍 Search Properties</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="resetFilters()">
+              <span>✕ Clear Filters</span>
+            </button>
+            <span class="results-count-text" id="filter-count-badge">Showing all listings</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PROPERTY LISTING SECTION ==================== -->
+  <section class="properties-section" id="properties">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-badge">FEATURED COLLECTION</span>
+          <h2 class="section-title">Premier Indian Residences & Estates</h2>
+          <div class="gold-accent-line"></div>
+        </div>
+        <p class="section-desc">
+          Handpicked architectural houses, luxury villas, and premium apartments located in prime Indian metropolitan hubs and heritage landscapes.
+        </p>
+
+        <!-- Category Filter Buttons for Quick Switching -->
+        <div class="category-tabs" id="category-tabs">
+          <button class="cat-tab active" data-category="all" onclick="filterByCategory('all', this)">All</button>
+          <button class="cat-tab" data-category="Independent House" onclick="filterByCategory('Independent House', this)">Independent Houses</button>
+          <button class="cat-tab" data-category="Villa" onclick="filterByCategory('Villa', this)">Villas</button>
+          <button class="cat-tab" data-category="Apartment" onclick="filterByCategory('Apartment', this)">Apartments</button>
+          <button class="cat-tab" data-category="Duplex" onclick="filterByCategory('Duplex', this)">Duplex</button>
+          <button class="cat-tab" data-category="Traditional House" onclick="filterByCategory('Traditional House', this)">Traditional</button>
+          <button class="cat-tab" data-category="Commercial Property" onclick="filterByCategory('Commercial Property', this)">Commercial</button>
+          <button class="cat-tab" data-category="Residential Plot" onclick="filterByCategory('Residential Plot', this)">Plots</button>
+        </div>
+      </div>
+
+      <!-- PROPERTY CARDS GRID (3 IN A ROW ON DESKTOP) -->
+      <div class="properties-grid" id="properties-grid">
+        <!-- Generated Dynamically via JavaScript -->
+      </div>
+
+      <!-- Empty State Container when no properties match -->
+      <div class="no-results-box" id="no-results-box" style="display: none;">
+        <div class="no-results-icon">🏛️</div>
+        <h3>No Matching Properties Found</h3>
+        <p>We couldn't find any Indian property matching your criteria. Try adjusting your filters or search terms.</p>
+        <button class="btn btn-gold" onclick="resetFilters()">Reset All Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ABOUT SECTION ==================== -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text-col">
+          <span class="section-badge">ABOUT ESTATEHUB</span>
+          <h2 class="section-title">Redefining Real Estate Discovery in India</h2>
+          <div class="gold-accent-line"></div>
+          
+          <p class="about-lead">
+            EstateHub is a modern, unified Indian real estate listing and property management ecosystem designed for buyers, tenants, homeowners, and real estate administrators.
+          </p>
+          <p class="about-text">
+            From luxury villas in Coimbatore and high-rises in Bangalore to traditional heritage homes in Kerala and modern duplexes in Hyderabad, EstateHub connects aspiring property owners with verified listings across major Indian states.
+          </p>
+
+          <div class="about-pillars">
+            <div class="pillar-card">
+              <div class="pillar-icon">🏛️</div>
+              <div class="pillar-info">
+                <h4>Authentic Indian Real Estate</h4>
+                <p>Every listed property reflects genuine Indian residential and commercial architectural styles with authentic regional photos.</p>
+              </div>
+            </div>
+            <div class="pillar-card">
+              <div class="pillar-icon">₹</div>
+              <div class="pillar-info">
+                <h4>Transparent INR Pricing</h4>
+                <p>Prices are explicitly documented in Lakhs and Crores with transparent sq.ft configurations and bedroom specifications.</p>
+              </div>
+            </div>
+            <div class="pillar-card">
+              <div class="pillar-icon">⚙️</div>
+              <div class="pillar-info">
+                <h4>Seamless CRUD Management</h4>
+                <p>Full property lifecycle management: easily add, view, update, and manage your property records directly in your browser.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-image-col">
+          <div class="about-image-card">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="EstateHub Indian Luxury Architecture" class="about-img" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80'">
+            <div class="about-experience-badge">
+              <span class="exp-number">100%</span>
+              <span class="exp-text">Verified Indian Listings</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STATISTICS SECTION ==================== -->
+  <section class="stats-section" id="stats">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="section-badge">PLATFORM OVERVIEW</span>
+        <h2 class="section-title">EstateHub by the Numbers</h2>
+        <div class="gold-accent-line center-line"></div>
+        <p class="section-desc">Real-time statistics dynamically calculated from active application records.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap">🏢</div>
+          <div class="stat-number" id="stat-total-properties">2,450+</div>
+          <div class="stat-label">Total Properties</div>
+          <span class="stat-sub">Across All Categories</span>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap">🟢</div>
+          <div class="stat-number" id="stat-available-properties">1,820+</div>
+          <div class="stat-label">Available Properties</div>
+          <span class="stat-sub">Ready for Move-In / Purchase</span>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap">👥</div>
+          <div class="stat-number" id="stat-registered-users">15,400+</div>
+          <div class="stat-label">Registered Users</div>
+          <span class="stat-sub">Buyers, Owners & Admins</span>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap">📍</div>
+          <div class="stat-number" id="stat-cities-covered">36+</div>
+          <div class="stat-label">Cities Covered</div>
+          <span class="stat-sub">Prime Indian Urban Centres</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACT SECTION ==================== -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info-col">
+          <span class="section-badge">GET IN TOUCH</span>
+          <h2 class="section-title">Connect with Our Property Advisors</h2>
+          <div class="gold-accent-line"></div>
+          <p class="contact-desc">
+            Have questions about listing your Indian villa, scheduling an on-site property visit, or understanding legal documentation? Reach out to our real estate advisory team.
+          </p>
+
+          <div class="contact-details-list">
+            <div class="contact-item">
+              <span class="contact-icon">📍</span>
+              <div>
+                <h5>Headquarters (Chennai)</h5>
+                <p>EstateHub Tower, 4th Floor, Anna Salai, Chennai, Tamil Nadu 600002</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="contact-icon">📍</span>
+              <div>
+                <h5>Regional Office (Bangalore)</h5>
+                <p>Prestige Meridian, MG Road, Bengaluru, Karnataka 560001</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="contact-icon">📞</span>
+              <div>
+                <h5>Direct Helpline</h5>
+                <p>+91 (044) 4892-3000 / +91 98400 12345</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="contact-icon">✉️</span>
+              <div>
+                <h5>Email Inquiries</h5>
+                <p>support@estatehub.com | inquiries@estatehub.com</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="contact-form-col">
+          <div class="form-card">
+            <h3 class="form-card-title">Send Us a Message</h3>
+            <p class="form-card-subtitle">We typically respond within 24 business hours.</p>
+
+            <form id="contact-form" onsubmit="handleContactSubmit(event)">
+              <div class="form-group">
+                <label for="contact-name">Full Name <span class="required">*</span></label>
+                <input type="text" id="contact-name" class="form-control" placeholder="e.g. Rajesh Kumar" required>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="contact-email">Email Address <span class="required">*</span></label>
+                  <input type="email" id="contact-email" class="form-control" placeholder="rajesh@example.com" required>
+                </div>
+                <div class="form-group">
+                  <label for="contact-phone">Phone Number <span class="required">*</span></label>
+                  <input type="tel" id="contact-phone" class="form-control" placeholder="9876543210" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-subject">Inquiry Subject</label>
+                <select id="contact-subject" class="form-control">
+                  <option value="Buying Property">Interested in Buying a Property</option>
+                  <option value="Listing Property">Want to List My Property</option>
+                  <option value="Rental Inquiry">Rental and Tenant Inquiries</option>
+                  <option value="Documentation Assistance">Legal & Documentation Assistance</option>
+                  <option value="General Inquiry">General Question / Partnership</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-message">Message <span class="required">*</span></label>
+                <textarea id="contact-message" class="form-control" rows="4" placeholder="Tell us about your property requirements or questions..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-gold btn-block">Send Inquiries</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <a href="#home" class="logo">
+            <span class="logo-symbol">⬡</span>
+            <div class="logo-text">
+              <span class="brand-name">Estate<span class="gold-text">Hub</span></span>
+              <span class="brand-tagline">Find Your Place. Manage Your Space.</span>
+            </div>
+          </a>
+          <p class="footer-about">
+            India's dedicated real estate listing and property management portal. Connecting property owners, tenants, and buyers with transparency, security, and elegance.
+          </p>
+          <div class="company-badge-pill">
+            <span>RERA Registered • ISO 9001:2015 Certified Portal</span>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-heading">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#properties">Explore Properties</a></li>
+            <li><a href="#about">About EstateHub</a></li>
+            <li><a href="#stats">Platform Statistics</a></li>
+            <li><a href="#contact">Contact Support</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-heading">Indian Cities</h4>
+          <ul class="footer-links">
+            <li><a href="javascript:void(0)" onclick="quickFilterCity('Chennai')">Chennai, Tamil Nadu</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCity('Coimbatore')">Coimbatore, Tamil Nadu</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCity('Bangalore')">Bangalore, Karnataka</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCity('Hyderabad')">Hyderabad, Telangana</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCity('Kerala')">Kochi & Thrissur, Kerala</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCity('Mumbai')">Mumbai, Maharashtra</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-heading">Property Types</h4>
+          <ul class="footer-links">
+            <li><a href="javascript:void(0)" onclick="quickFilterCategory('Independent House')">Independent Houses</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCategory('Villa')">Luxury Villas</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCategory('Apartment')">Modern Apartments</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCategory('Duplex')">Duplex Homes</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCategory('Traditional House')">Traditional Nalukettu</a></li>
+            <li><a href="javascript:void(0)" onclick="quickFilterCategory('Residential Plot')">Residential Plots</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="copyright-text">
+          &copy; 2026 EstateHub Real Estate Technologies Pvt. Ltd. All rights reserved. Built for Indian Real Estate Excellence.
+        </p>
+        <div class="footer-badge">
+          <span>Verified Indian Real Estate Platform</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================================ -->
+  <!-- ==================== MODALS & POPUP OVERLAYS ==================== -->
+  <!-- ================================================================ -->
+
+  <!-- 1. VIEW PROPERTY DETAILS MODAL -->
+  <div class="modal-backdrop" id="property-details-modal">
+    <div class="modal-content modal-lg">
+      <button class="modal-close-btn" onclick="closeModal('property-details-modal')" aria-label="Close modal">✕</button>
+      
+      <div class="property-modal-body" id="property-modal-content">
+        <!-- Rendered dynamically by script.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ADD / EDIT PROPERTY MODAL (CRUD OPERATIONS) -->
+  <div class="modal-backdrop" id="property-form-modal">
+    <div class="modal-content modal-md">
+      <button class="modal-close-btn" onclick="closeModal('property-form-modal')" aria-label="Close modal">✕</button>
+      
+      <div class="modal-header">
+        <h3 class="modal-title" id="property-form-title">Add New Indian Property</h3>
+        <p class="modal-subtitle">Fill in the property specifications below to create or update your listing.</p>
+      </div>
+
+      <form id="property-crud-form" onsubmit="handlePropertyFormSubmit(event)">
+        <!-- Hidden input to store editing property ID -->
+        <input type="hidden" id="crud-property-id" value="">
+
+        <div class="form-group">
+          <label for="crud-title">Property Title <span class="required">*</span></label>
+          <input type="text" id="crud-title" class="form-control" placeholder="e.g. Modern Independent House" required>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="crud-location">Location / Indian City <span class="required">*</span></label>
+            <input type="text" id="crud-location" class="form-control" placeholder="e.g. Anna Nagar, Chennai" required>
+          </div>
+          <div class="form-group">
+            <label for="crud-type">Property Category <span class="required">*</span></label>
+            <select id="crud-type" class="form-control" required>
+              <option value="">Select Category</option>
+              <option value="Independent House">Independent House</option>
+              <option value="Villa">Luxury Villa</option>
+              <option value="Apartment">Apartment</option>
+              <option value="Duplex">Modern Duplex</option>
+              <option value="Traditional House">Traditional House</option>
+              <option value="Commercial Property">Commercial Property</option>
+              <option value="Residential Plot">Residential Plot</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="crud-price">Price in INR (₹) <span class="required">*</span></label>
+            <input type="number" id="crud-price" class="form-control" placeholder="e.g. 8500000" min="10000" required>
+            <small class="form-hint" id="crud-price-helper">Indian Format: Enter ₹8500000 for ₹85 Lakhs</small>
+          </div>
+          <div class="form-group">
+            <label for="crud-status">Listing Status <span class="required">*</span></label>
+            <select id="crud-status" class="form-control" required>
+              <option value="Available">Available</option>
+              <option value="Sold">Sold</option>
+              <option value="Rented">Rented</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="crud-bedrooms">Bedrooms (BHK)</label>
+            <input type="number" id="crud-bedrooms" class="form-control" placeholder="e.g. 3" min="0" value="3">
+          </div>
+          <div class="form-group">
+            <label for="crud-bathrooms">Bathrooms</label>
+            <input type="number" id="crud-bathrooms" class="form-control" placeholder="e.g. 3" min="0" value="3">
+          </div>
+          <div class="form-group">
+            <label for="crud-area">Area (Sq. Ft) <span class="required">*</span></label>
+            <input type="number" id="crud-area" class="form-control" placeholder="e.g. 2400" min="50" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="crud-image">Property Image URL <span class="required">*</span></label>
+          <input type="url" id="crud-image" class="form-control" placeholder="https://images.unsplash.com/..." required>
+          <div class="quick-sample-images">
+            <span class="sample-label">Quick Sample Photos:</span>
+            <button type="button" class="btn-sample" onclick="setSampleImage('villa')">Villa</button>
+            <button type="button" class="btn-sample" onclick="setSampleImage('house')">House</button>
+            <button type="button" class="btn-sample" onclick="setSampleImage('apartment')">Apartment</button>
+            <button type="button" class="btn-sample" onclick="setSampleImage('kerala')">Traditional</button>
+            <button type="button" class="btn-sample" onclick="setSampleImage('plot')">Plot</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="crud-description">Detailed Description <span class="required">*</span></label>
+          <textarea id="crud-description" class="form-control" rows="3" placeholder="Describe the property architecture, amenities, vastu compliance, nearby landmarks..." required></textarea>
+        </div>
+
+        <div class="modal-action-row">
+          <button type="button" class="btn btn-outline" onclick="closeModal('property-form-modal')">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="crud-submit-btn">Save Property</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. AUTHENTICATION MODAL (LOGIN & REGISTRATION) -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-content modal-sm">
+      <button class="modal-close-btn" onclick="closeModal('auth-modal')" aria-label="Close modal">✕</button>
+
+      <!-- Auth Tabs: Login vs Register -->
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab-btn" id="tab-register-btn" onclick="switchAuthTab('register')">Register New User</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form-container" id="login-form-container">
+        <div class="auth-header">
+          <h3>Welcome Back to EstateHub</h3>
+          <p>Access your listings, inquiry dashboard, and profile.</p>
+        </div>
+
+        <form id="login-form" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label for="login-email">Email Address <span class="required">*</span></label>
+            <input type="email" id="login-email" class="form-control" placeholder="admin@estatehub.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password <span class="required">*</span></label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+
+          <div class="auth-quick-fill">
+            <button type="button" class="btn-quick-fill" onclick="fillAdminCredentials()">
+              ⚡ Administrator Quick Fill (admin@estatehub.com)
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block">Sign In</button>
+
+          <p class="auth-switch-text">
+            Don't have an account yet? 
+            <a href="javascript:void(0)" onclick="switchAuthTab('register')">Register here</a>
+          </p>
+        </form>
+      </div>
+
+      <!-- REGISTRATION FORM -->
+      <div class="auth-form-container" id="register-form-container" style="display: none;">
+        <div class="auth-header">
+          <h3>Create an Account</h3>
+          <p>Join India's premier real estate listing network.</p>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegisterSubmit(event)">
+          <div class="form-group">
+            <label for="reg-name">Full Name <span class="required">*</span></label>
+            <input type="text" id="reg-name" class="form-control" placeholder="e.g. Ramesh Subramanian" required>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Email Address <span class="required">*</span></label>
+            <input type="email" id="reg-email" class="form-control" placeholder="ramesh@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-phone">Phone Number <span class="required">*</span></label>
+            <input type="tel" id="reg-phone" class="form-control" placeholder="e.g. 9876543210" pattern="[0-9]{10}" title="Please enter a valid 10-digit Indian phone number" required>
+            <small class="form-hint">Enter 10-digit mobile number</small>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-password">Password <span class="required">*</span></label>
+              <input type="password" id="reg-password" class="form-control" placeholder="Min. 6 characters" minlength="6" required>
+            </div>
+            <div class="form-group">
+              <label for="reg-confirm-password">Confirm Password <span class="required">*</span></label>
+              <input type="password" id="reg-confirm-password" class="form-control" placeholder="Re-enter password" minlength="6" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block">Create Account</button>
+
+          <p class="auth-switch-text">
+            Already registered? 
+            <a href="javascript:void(0)" onclick="switchAuthTab('login')">Sign in here</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. USER PROFILE MODAL -->
+  <div class="modal-backdrop" id="user-profile-modal">
+    <div class="modal-content modal-md">
+      <button class="modal-close-btn" onclick="closeModal('user-profile-modal')" aria-label="Close modal">✕</button>
+
+      <div class="modal-header">
+        <h3 class="modal-title">User Account & Profile</h3>
+        <p class="modal-subtitle">Manage your personal details and view your submitted property listings.</p>
+      </div>
+
+      <div class="profile-tabs-header">
+        <button class="profile-tab-btn active" id="profile-tab-info-btn" onclick="switchProfileTab('info')">Personal Information</button>
+        <button class="profile-tab-btn" id="profile-tab-properties-btn" onclick="switchProfileTab('properties')">My Listed Properties (<span id="user-properties-count">0</span>)</button>
+      </div>
+
+      <!-- Tab 1: Edit Profile -->
+      <div class="profile-tab-content" id="profile-info-section">
+        <form id="edit-profile-form" onsubmit="handleProfileUpdateSubmit(event)">
+          <div class="profile-badge-row">
+            <div class="profile-avatar-large" id="profile-avatar-display">U</div>
+            <div>
+              <h4 id="profile-name-display">User Name</h4>
+              <span class="user-role-tag" id="profile-role-display">Registered User</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-name">Full Name <span class="required">*</span></label>
+            <input type="text" id="profile-name" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-email">Email Address (Read-only)</label>
+            <input type="email" id="profile-email" class="form-control" readonly disabled>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-phone">Phone Number <span class="required">*</span></label>
+            <input type="tel" id="profile-phone" class="form-control" pattern="[0-9]{10}" required>
+          </div>
+
+          <div class="modal-action-row">
+            <button type="button" class="btn btn-outline" onclick="logoutUser()">Log Out</button>
+            <button type="submit" class="btn btn-gold">Save Profile Changes</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: User's Listed Properties -->
+      <div class="profile-tab-content" id="profile-properties-section" style="display: none;">
+        <div class="user-listings-header">
+          <p>Properties you have added to EstateHub:</p>
+          <button class="btn btn-gold-sm" onclick="openAddPropertyModal()">+ Add New</button>
+        </div>
+        <div class="user-properties-list" id="user-properties-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ADMIN DASHBOARD MODAL -->
+  <div class="modal-backdrop" id="admin-dashboard-modal">
+    <div class="modal-content modal-xl">
+      <button class="modal-close-btn" onclick="closeModal('admin-dashboard-modal')" aria-label="Close modal">✕</button>
+
+      <div class="admin-dashboard-layout">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+          <div class="admin-sidebar-brand">
+            <span class="logo-symbol">⬡</span>
+            <div>
+              <strong>EstateHub</strong>
+              <small>Administrator</small>
+            </div>
+          </div>
+
+          <nav class="admin-nav">
+            <button class="admin-nav-item active" id="adm-nav-overview" onclick="switchAdminTab('overview')">
+              📊 System Overview
+            </button>
+            <button class="admin-nav-item" id="adm-nav-properties" onclick="switchAdminTab('properties')">
+              🏢 Manage Properties
+            </button>
+            <button class="admin-nav-item" id="adm-nav-users" onclick="switchAdminTab('users')">
+              👥 Registered Users
+            </button>
+          </nav>
+
+          <div class="admin-sidebar-footer">
+            <button class="btn btn-gold-sm btn-block" onclick="openAddPropertyModal()">+ Add Property</button>
+            <button class="btn btn-outline-sm btn-block" onclick="logoutUser()">Log Out</button>
+          </div>
+        </aside>
+
+        <!-- Admin Main Content Area -->
+        <main class="admin-main">
+          <!-- Tab 1: Overview -->
+          <div class="admin-tab-pane" id="admin-pane-overview">
+            <div class="admin-header-row">
+              <div>
+                <h3 class="admin-title">Real Estate Operations Center</h3>
+                <p class="admin-subtitle">Live system statistics and catalog health</p>
+              </div>
+              <div class="admin-date-badge" id="admin-live-date">November 2026</div>
+            </div>
+
+            <!-- Stats metric cards -->
+            <div class="admin-stats-grid">
+              <div class="admin-stat-card">
+                <span class="adm-stat-label">Total Properties</span>
+                <span class="adm-stat-val" id="adm-stat-total">0</span>
+                <span class="adm-stat-sub">Across All India</span>
+              </div>
+              <div class="admin-stat-card">
+                <span class="adm-stat-label">Available for Sale</span>
+                <span class="adm-stat-val text-green" id="adm-stat-avail">0</span>
+                <span class="adm-stat-sub">Ready to Transact</span>
+              </div>
+              <div class="admin-stat-card">
+                <span class="adm-stat-label">Sold Properties</span>
+                <span class="adm-stat-val text-gold" id="adm-stat-sold">0</span>
+                <span class="adm-stat-sub">Completed Deals</span>
+              </div>
+              <div class="admin-stat-card">
+                <span class="adm-stat-label">Rented Properties</span>
+                <span class="adm-stat-val text-blue" id="adm-stat-rented">0</span>
+                <span class="adm-stat-sub">Occupied Tenancies</span>
+              </div>
+              <div class="admin-stat-card">
+                <span class="adm-stat-label">Registered Users</span>
+                <span class="adm-stat-val" id="adm-stat-users">0</span>
+                <span class="adm-stat-sub">In LocalStorage DB</span>
+              </div>
+              <div class="admin-stat-card">
+                <span class="adm-stat-label">Portfolio Value</span>
+                <span class="adm-stat-val text-gold" id="adm-stat-value">₹0 Cr</span>
+                <span class="adm-stat-sub">Total Active Catalog</span>
+              </div>
+            </div>
+
+            <!-- Visual Distribution Bars (Pure CSS) -->
+            <div class="admin-charts-row">
+              <div class="chart-box">
+                <h4 class="chart-title">Properties by Status</h4>
+                <div class="status-bar-container" id="admin-status-bars">
+                  <!-- Generated by script.js -->
+                </div>
+              </div>
+              <div class="chart-box">
+                <h4 class="chart-title">Quick Actions</h4>
+                <div class="quick-admin-actions">
+                  <button class="btn btn-gold btn-block" onclick="openAddPropertyModal()">+ Create New Listing</button>
+                  <button class="btn btn-outline btn-block" onclick="switchAdminTab('properties')">View Full Properties Table</button>
+                  <button class="btn btn-outline btn-block" onclick="resetToSampleData()">🔄 Restore Default Sample Data</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Manage Properties -->
+          <div class="admin-tab-pane" id="admin-pane-properties" style="display: none;">
+            <div class="admin-header-row">
+              <div>
+                <h3 class="admin-title">Property Catalog Management</h3>
+                <p class="admin-subtitle">Update status, edit details or delete listings</p>
+              </div>
+              <button class="btn btn-gold-sm" onclick="openAddPropertyModal()">+ Add New Property</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Property Title</th>
+                    <th>Location</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-properties-table-body">
+                  <!-- Populated by script.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 3: Registered Users -->
+          <div class="admin-tab-pane" id="admin-pane-users" style="display: none;">
+            <div class="admin-header-row">
+              <div>
+                <h3 class="admin-title">Registered System Users</h3>
+                <p class="admin-subtitle">List of buyers, owners, and administrators stored in LocalStorage</p>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email Address</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-table-body">
+                  <!-- Populated by script.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. CONTACT OWNER / INQUIRY MODAL -->
+  <div class="modal-backdrop" id="inquiry-modal">
+    <div class="modal-content modal-sm">
+      <button class="modal-close-btn" onclick="closeModal('inquiry-modal')" aria-label="Close modal">✕</button>
+      
+      <div class="modal-header">
+        <h3 class="modal-title">Property Inquiry</h3>
+        <p class="modal-subtitle" id="inquiry-property-subtitle">Connect directly with the property manager</p>
+      </div>
+
+      <form id="inquiry-form" onsubmit="handleInquirySubmit(event)">
+        <input type="hidden" id="inquiry-property-id" value="">
+        
+        <div class="form-group">
+          <label for="inq-name">Your Full Name <span class="required">*</span></label>
+          <input type="text" id="inq-name" class="form-control" placeholder="e.g. Ananya Sen" required>
+        </div>
+
+        <div class="form-group">
+          <label for="inq-email">Your Email Address <span class="required">*</span></label>
+          <input type="email" id="inq-email" class="form-control" placeholder="ananya@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="inq-phone">Contact Number <span class="required">*</span></label>
+          <input type="tel" id="inq-phone" class="form-control" placeholder="9876543210" pattern="[0-9]{10}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="inq-message">Message / Site Visit Preference</label>
+          <textarea id="inq-message" class="form-control" rows="3" placeholder="I am interested in scheduling a site visit this Saturday..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-block">Submit Inquiry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. DELETE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-content modal-confirm">
+      <div class="confirm-icon">⚠️</div>
+      <h3 class="confirm-title">Confirm Deletion</h3>
+      <p class="confirm-message" id="confirm-modal-message">
+        Are you sure you want to permanently delete this property listing? This action cannot be undone.
+      </p>
+      <div class="confirm-btn-row">
+        <button class="btn btn-outline" onclick="closeModal('confirm-modal')">Cancel</button>
+        <button class="btn btn-danger" id="confirm-modal-delete-btn">Delete Property</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JavaScript Application Entry -->
+  <script src="script.js"></script>
+</body>
+</html>
